@@ -61,11 +61,14 @@ def test_extract_numbers_captures_expiry_and_horizon_keys_without_loosening_vali
 
 @pytest.mark.anyio
 async def test_context_builder_includes_all_11_redistribution_proposals(fake_db: FakeDatabase) -> None:
-    SeedService(fake_db).seed_all(actor="setup", reference_date=date(2026, 12, 9))
-    StockoutService(fake_db, registry=ModelRegistry(persist_to_disk=False)).run_predictions(
-        actor="setup"
-    )
-    RedistributionService(fake_db).optimize_redistribution(
+    ref_date = date(2026, 12, 9)
+    SeedService(fake_db).seed_all(actor="setup", reference_date=ref_date)
+    StockoutService(
+        fake_db,
+        registry=ModelRegistry(persist_to_disk=False),
+        reference_date=ref_date,
+    ).run_predictions(actor="setup")
+    RedistributionService(fake_db, reference_date=ref_date).optimize_redistribution(
         actor="nilesh", actor_role="admin", idempotency_key="ctx-11-props"
     )
 

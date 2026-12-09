@@ -14,9 +14,13 @@ function readCookie(name) {
   return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : ''
 }
 
+const DEFAULT_API_BASE_URL = import.meta.env.PROD
+  ? '/api/v1'
+  : 'http://localhost:8000/api/v1'
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
-  timeout: 15000,
+  baseURL: (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).trim(),
+  timeout: 30000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -49,13 +53,16 @@ apiClient.interceptors.response.use(
       unauthorizedHandler()
     }
     const backendError = error.response?.data?.error
+    const isTimeout = error.code === 'ECONNABORTED' || error.message?.toLowerCase().includes('timeout')
     const normalized = {
       status,
-      code: backendError?.code || (error.code === 'ECONNABORTED' ? 'TIMEOUT' : 'NETWORK_ERROR'),
+      code: backendError?.code || (isTimeout ? 'TIMEOUT' : 'NETWORK_ERROR'),
       message:
         backendError?.message ||
         error.response?.data?.detail ||
-        error.message ||
+        (isTimeout
+          ? 'Request timed out while waiting for the server. Please try again.'
+          : error.message) ||
         'An unexpected network error occurred.',
       details: backendError?.details ?? null,
     }

@@ -55,7 +55,7 @@ class ConsumptionRepository(BaseRepository):
             query["facility_id"] = facility_id
         if medicine_id:
             query["medicine_id"] = medicine_id
-        cutoff = (date.today() - timedelta(days=days)).isoformat()
+        cutoff = (datetime.now(timezone.utc).date() - timedelta(days=days)).isoformat()
         query["date"] = {"$gte": cutoff}
         docs = self.list_all(query=query, sort=[("date", ASCENDING)], limit=25000)
         grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -84,7 +84,7 @@ class ConsumptionRepository(BaseRepository):
         default_lookback_days: int = 30,
     ) -> dict[tuple[str, str], dict[str, float]]:
         """Aggregate total and average daily consumption per (facility_id, medicine_id) in one query."""
-        effective_end = end_date or date.today()
+        effective_end = end_date or datetime.now(timezone.utc).date()
         effective_start = start_date or (effective_end - timedelta(days=default_lookback_days - 1))
         match = self._build_match_stage(
             start_date=effective_start,
