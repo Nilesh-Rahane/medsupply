@@ -1,0 +1,70 @@
+{
+  "facility_id": "6b198a4a303023f2f86748f2",
+  "medicine_id": "6b198a4a303023f2f8674901",
+  "model_name": "random_forest",
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-09T17:05:19.900362+00:00",
+  "validation_metrics": {
+    "mae": 1.0078,
+    "rmse": 1.221,
+    "wape": 0.0681
+  },
+  "test_metrics": {
+    "mae": 1.2989,
+    "rmse": 1.6745,
+    "wape": 0.0853
+  },
+  "all_model_comparison": {
+    "moving_average": {
+      "validation": {
+        "mae": 1.3517,
+        "rmse": 1.6782,
+        "wape": 0.0913
+      },
+      "test": {
+        "mae": 1.4467,
+        "rmse": 1.8639,
+        "wape": 0.095
+      }
+    },
+    "exponential_smoothing": {
+      "validation": {
+        "mae": 1.1106,
+        "rmse": 1.2575,
+        "wape": 0.075
+      },
+      "test": {
+        "mae": 1.1683,
+        "rmse": 1.5034,
+        "wape": 0.0767
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "mae": 1.0078,
+        "rmse": 1.221,
+        "wape": 0.0681
+      },
+      "test": {
+        "mae": 1.2989,
+        "rmse": 1.6745,
+        "wape": 0.0853
+      }
+    }
+  },
+  "split_summary": {
+    "total_rows": 120,
+    "train_rows": 84,
+    "val_rows": 18,
+    "test_rows": 18,
+    "train_start": "2026-08-11",
+    "train_end": "2026-11-02",
+    "val_start": "2026-11-03",
+    "val_end": "2026-11-20",
+    "test_start": "2026-11-21",
+    "test_end": "2026-12-08",
+    "split_mode": "chronological_ordered"
+  },
+  "fallback_used": false,
+  "fallback_reason": null
+}

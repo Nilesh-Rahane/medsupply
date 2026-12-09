@@ -1,0 +1,1 @@
+"""MedSupply backend application package."""

@@ -1,0 +1,1 @@
+"""Executive dashboard aggregation service."""
