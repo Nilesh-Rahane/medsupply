@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/v1/:path*",
-      "destination": "https://YOUR_RENDER_BACKEND_URL.onrender.com/api/v1/:path*"
+      "destination": "https://medsupply-backend-dzxh.onrender.com/api/v1/:path*"
     },
     {
       "source": "/(.*)",
