@@ -416,14 +416,14 @@ export default function InventoryPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Medicine</th>
-                  <th className="py-2.5 pr-4">Available</th>
-                  <th className="py-2.5 pr-4">Safety Stock</th>
-                  <th className="py-2.5 pr-4">Daily Burn</th>
-                  <th className="py-2.5 pr-4">Days Left</th>
-                  <th className="py-2.5 pr-4">Status</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Medicine</th>
+                  <th scope="col" className="py-2.5 pr-4">Available</th>
+                  <th scope="col" className="py-2.5 pr-4">Safety Stock</th>
+                  <th scope="col" className="py-2.5 pr-4">Daily Burn</th>
+                  <th scope="col" className="py-2.5 pr-4">Days Left</th>
+                  <th scope="col" className="py-2.5 pr-4">Status</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -472,14 +472,14 @@ export default function InventoryPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Batch ID</th>
-                  <th className="py-2.5 pr-4">Medicine</th>
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Quantity</th>
-                  <th className="py-2.5 pr-4">Expiry Date</th>
-                  <th className="py-2.5 pr-4">Days to Expiry</th>
-                  <th className="py-2.5 pr-4">Expiry Risk</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Batch ID</th>
+                  <th scope="col" className="py-2.5 pr-4">Medicine</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Quantity</th>
+                  <th scope="col" className="py-2.5 pr-4">Expiry Date</th>
+                  <th scope="col" className="py-2.5 pr-4">Days to Expiry</th>
+                  <th scope="col" className="py-2.5 pr-4">Expiry Risk</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

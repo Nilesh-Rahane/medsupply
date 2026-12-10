@@ -347,13 +347,13 @@ export default function FacilitiesPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Type</th>
-                  <th className="py-2.5 pr-4">Region</th>
-                  <th className="py-2.5 pr-4">Capacity</th>
-                  <th className="py-2.5 pr-4">Cold Chain</th>
-                  <th className="py-2.5 pr-4">Stock Health</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Type</th>
+                  <th scope="col" className="py-2.5 pr-4">Region</th>
+                  <th scope="col" className="py-2.5 pr-4">Capacity</th>
+                  <th scope="col" className="py-2.5 pr-4">Cold Chain</th>
+                  <th scope="col" className="py-2.5 pr-4">Stock Health</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -522,12 +522,12 @@ export default function FacilitiesPage() {
                         <table className="w-full text-left text-xs">
                           <thead className="bg-navy-800/90 text-slate-400">
                             <tr>
-                              <th className="px-3 py-2.5">Medicine</th>
-                              <th className="px-3 py-2.5">Available</th>
-                              <th className="px-3 py-2.5">Safety</th>
-                              <th className="px-3 py-2.5">Daily Burn</th>
-                              <th className="px-3 py-2.5">Days Left</th>
-                              <th className="px-3 py-2.5">Status</th>
+                              <th scope="col" className="px-3 py-2.5">Medicine</th>
+                              <th scope="col" className="px-3 py-2.5">Available</th>
+                              <th scope="col" className="px-3 py-2.5">Safety</th>
+                              <th scope="col" className="px-3 py-2.5">Daily Burn</th>
+                              <th scope="col" className="px-3 py-2.5">Days Left</th>
+                              <th scope="col" className="px-3 py-2.5">Status</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/60">

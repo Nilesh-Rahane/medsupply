@@ -125,11 +125,13 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="mb-5 grid grid-cols-2 rounded-lg border border-slate-800 bg-navy-950 p-1" role="tablist">
+        <div className="mb-5 grid grid-cols-2 rounded-lg border border-slate-800 bg-navy-950 p-1" role="tablist" aria-label="Authentication mode">
           <button
+            id="tab-login"
             type="button"
             role="tab"
             aria-selected={activeTab === 'login'}
+            aria-controls="panel-login"
             onClick={() => switchTab('login')}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               activeTab === 'login'
@@ -140,9 +142,11 @@ export default function LoginPage() {
             Login
           </button>
           <button
+            id="tab-signup"
             type="button"
             role="tab"
             aria-selected={activeTab === 'signup'}
+            aria-controls="panel-signup"
             onClick={() => switchTab('signup')}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
               activeTab === 'signup'
@@ -155,7 +159,7 @@ export default function LoginPage() {
         </div>
 
         {activeTab === 'login' ? (
-          <>
+          <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
             <h2 className="text-lg font-semibold text-slate-100">Sign in to MedSupply</h2>
             <p className="mt-1 text-xs text-slate-400">
               Authenticated HttpOnly session with facility-scoped RBAC.
@@ -209,13 +213,13 @@ export default function LoginPage() {
                 disabled={submitting || !identifier.trim() || !password}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-electric-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-electric-400 disabled:opacity-50"
               >
-                <LockKeyhole className="h-4 w-4" />
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                 <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
               </button>
             </form>
-          </>
+          </div>
         ) : (
-          <>
+          <div id="panel-signup" role="tabpanel" aria-labelledby="tab-signup">
             <h2 className="text-lg font-semibold text-slate-100">Request MedSupply Access</h2>
             <p className="mt-1 text-xs text-slate-400">
               New accounts start as read-only Viewer and require administrator approval.
@@ -335,12 +339,12 @@ export default function LoginPage() {
                   disabled={signupSubmitting}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-electric-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-electric-400 disabled:opacity-50"
                 >
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
                   <span>{signupSubmitting ? 'Submitting...' : 'Submit Registration'}</span>
                 </button>
               </form>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

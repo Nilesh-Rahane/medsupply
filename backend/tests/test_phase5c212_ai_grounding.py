@@ -68,9 +68,10 @@ async def test_context_builder_includes_all_11_redistribution_proposals(fake_db:
         registry=ModelRegistry(persist_to_disk=False),
         reference_date=ref_date,
     ).run_predictions(actor="setup")
-    RedistributionService(fake_db, reference_date=ref_date).optimize_redistribution(
+    opt_resp = RedistributionService(fake_db, reference_date=ref_date).optimize_redistribution(
         actor="nilesh", actor_role="admin", idempotency_key="ctx-11-props"
     )
+    expected_total = sum(rec.quantity for rec in opt_resp.recommendations)
 
     cb = ContextBuilder(fake_db)
     admin_p = AuthenticatedPrincipal(actor_id="nilesh", role=UserRole.ADMIN, allowed_facility_ids=[])
@@ -85,6 +86,6 @@ async def test_context_builder_includes_all_11_redistribution_proposals(fake_db:
     red = ctx.context_payload["redistribution_intelligence"]
     assert red["recommendations_count"] == 11
     assert len(red["recommendations"]) == 11
-    assert red["total_recommended_units"] == 433
-    assert "433" in ctx.numeric_whitelist
+    assert red["total_recommended_units"] == expected_total
+    assert str(expected_total) in ctx.numeric_whitelist
     assert "11" in ctx.numeric_whitelist

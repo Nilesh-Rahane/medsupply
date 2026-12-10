@@ -482,15 +482,15 @@ export default function ProcurementPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Medicine</th>
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Available / Safety</th>
-                  <th className="py-2.5 pr-4">Lead-Time Demand</th>
-                  <th className="py-2.5 pr-4">Recommended Qty</th>
-                  <th className="py-2.5 pr-4">Est. Cost</th>
-                  <th className="py-2.5 pr-4">Priority</th>
-                  <th className="py-2.5 pr-4">Status</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Medicine</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Available / Safety</th>
+                  <th scope="col" className="py-2.5 pr-4">Lead-Time Demand</th>
+                  <th scope="col" className="py-2.5 pr-4">Recommended Qty</th>
+                  <th scope="col" className="py-2.5 pr-4">Est. Cost</th>
+                  <th scope="col" className="py-2.5 pr-4">Priority</th>
+                  <th scope="col" className="py-2.5 pr-4">Status</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -559,14 +559,14 @@ export default function ProcurementPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Order ID</th>
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Medicine</th>
-                  <th className="py-2.5 pr-4">Quantity</th>
-                  <th className="py-2.5 pr-4">Recorded Cost</th>
-                  <th className="py-2.5 pr-4">Order Status</th>
-                  <th className="py-2.5 pr-4">Created Date</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Order ID</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Medicine</th>
+                  <th scope="col" className="py-2.5 pr-4">Quantity</th>
+                  <th scope="col" className="py-2.5 pr-4">Recorded Cost</th>
+                  <th scope="col" className="py-2.5 pr-4">Order Status</th>
+                  <th scope="col" className="py-2.5 pr-4">Created Date</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

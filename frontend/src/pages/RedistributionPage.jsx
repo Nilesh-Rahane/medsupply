@@ -300,16 +300,16 @@ export default function RedistributionPage() {
             <table className="min-w-full text-left text-xs">
               <thead className="border-b border-slate-800 text-slate-400">
                 <tr>
-                  <th className="py-2 pr-3">Proposal Code</th>
-                  <th className="py-2 pr-3">Run ID</th>
-                  <th className="py-2 pr-3">Source</th>
-                  <th className="py-2 pr-3">Destination</th>
-                  <th className="py-2 pr-3">Medicine</th>
-                  <th className="py-2 pr-3 text-right">Qty</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3">Expires</th>
-                  <th className="py-2 pr-3">Created</th>
-                  <th className="py-2">Inspect</th>
+                  <th scope="col" className="py-2 pr-3">Proposal Code</th>
+                  <th scope="col" className="py-2 pr-3">Run ID</th>
+                  <th scope="col" className="py-2 pr-3">Source</th>
+                  <th scope="col" className="py-2 pr-3">Destination</th>
+                  <th scope="col" className="py-2 pr-3">Medicine</th>
+                  <th scope="col" className="py-2 pr-3 text-right">Qty</th>
+                  <th scope="col" className="py-2 pr-3">Status</th>
+                  <th scope="col" className="py-2 pr-3">Expires</th>
+                  <th scope="col" className="py-2 pr-3">Created</th>
+                  <th scope="col" className="py-2">Inspect</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">

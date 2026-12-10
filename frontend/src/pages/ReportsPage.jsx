@@ -689,12 +689,12 @@ export default function ReportsPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Inventory Records</th>
-                  <th className="py-2.5 pr-4">Available Units</th>
-                  <th className="py-2.5 pr-4">Critical Stock</th>
-                  <th className="py-2.5 pr-4">Expiry Risk (&lt;= 30d / Expired)</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Inventory Records</th>
+                  <th scope="col" className="py-2.5 pr-4">Available Units</th>
+                  <th scope="col" className="py-2.5 pr-4">Critical Stock</th>
+                  <th scope="col" className="py-2.5 pr-4">Expiry Risk (&lt;= 30d / Expired)</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">

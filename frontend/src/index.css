@@ -7,4 +7,9 @@
     background-color: #060b16;
     color: #f1f5f9;
   }
+
+  :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
 }

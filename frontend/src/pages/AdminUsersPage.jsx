@@ -167,11 +167,13 @@ export default function AdminUsersPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter user accounts by status">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
+            role="tab"
+            aria-selected={statusFilter === tab.key}
             onClick={() => setStatusFilter(tab.key)}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               statusFilter === tab.key
@@ -185,15 +187,22 @@ export default function AdminUsersPage() {
       </div>
 
       {actionMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionMessage}</span>
         </div>
       )}
 
       {actionError && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{actionError}</span>
         </div>
       )}
@@ -320,15 +329,16 @@ export default function AdminUsersPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-navy-900">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs" aria-label="User accounts">
+            <caption className="sr-only">Registered MedSupply user accounts and approval status</caption>
             <thead className="border-b border-slate-800 bg-navy-950/60 text-[11px] uppercase tracking-wider text-slate-400">
               <tr>
-                <th className="px-4 py-3">Applicant</th>
-                <th className="px-4 py-3">Organization</th>
-                <th className="px-4 py-3">Role & Scope</th>
-                <th className="px-4 py-3">Registered</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th scope="col" className="px-4 py-3">Applicant</th>
+                <th scope="col" className="px-4 py-3">Organization</th>
+                <th scope="col" className="px-4 py-3">Role & Scope</th>
+                <th scope="col" className="px-4 py-3">Registered</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
@@ -360,7 +370,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {isSelf ? (
-                        <span className="text-[11px] text-slate-500">Current Admin</span>
+                        <span className="text-[11px] text-slate-400">Current Admin</span>
                       ) : (
                         <div className="inline-flex items-center gap-1.5">
                           {(u.status === 'pending' || u.status === 'rejected' || u.status === 'disabled') && (

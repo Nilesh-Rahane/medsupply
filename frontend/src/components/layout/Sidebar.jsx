@@ -49,12 +49,17 @@ export default function Sidebar({ mobileOpen, onClose }) {
               <p className="text-[11px] font-medium text-cyan-400">Predict. Plan. Prevent.</p>
             </div>
           </div>
-          <button onClick={onClose} className="lg:hidden text-slate-400 hover:text-white">
-            <X className="h-5 w-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation"
+            className="lg:hidden text-slate-400 hover:text-white"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3 overflow-y-auto">
+        <nav aria-label="Primary navigation" className="flex-1 space-y-1 p-3 overflow-y-auto">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -75,7 +80,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-800/80 p-4 text-xs text-slate-500">
+        <div className="border-t border-slate-800/80 p-4 text-xs text-slate-400">
           Simulated Supply-Chain Decision Support
         </div>
       </aside>

@@ -505,14 +505,14 @@ export default function StockoutIntelligencePage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2.5 pr-4">Facility</th>
-                  <th className="py-2.5 pr-4">Medicine</th>
-                  <th className="py-2.5 pr-4">Available Stock</th>
-                  <th className="py-2.5 pr-4">Predicted Demand ({horizonDays}d)</th>
-                  <th className="py-2.5 pr-4">Risk Level</th>
-                  <th className="py-2.5 pr-4">Forecast Date</th>
-                  <th className="py-2.5 pr-4">Model</th>
-                  <th className="py-2.5 text-right">Details</th>
+                  <th scope="col" className="py-2.5 pr-4">Facility</th>
+                  <th scope="col" className="py-2.5 pr-4">Medicine</th>
+                  <th scope="col" className="py-2.5 pr-4">Available Stock</th>
+                  <th scope="col" className="py-2.5 pr-4">Predicted Demand ({horizonDays}d)</th>
+                  <th scope="col" className="py-2.5 pr-4">Risk Level</th>
+                  <th scope="col" className="py-2.5 pr-4">Forecast Date</th>
+                  <th scope="col" className="py-2.5 pr-4">Model</th>
+                  <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
