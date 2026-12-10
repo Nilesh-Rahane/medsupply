@@ -7,10 +7,19 @@ from app.core.config import get_settings
 from app.core.database import db_manager
 from app.core.rate_limiter import check_rate_limit, extract_client_ip
 from app.core.revocation import get_revocation_store
-from app.models.user import LoginRequest, LogoutResponse, SessionUserResponse
+from app.models.user import LoginRequest, LogoutResponse, SessionUserResponse, SignupRequest, SignupResponse
 from app.services.auth_service import AuthService
 
 router = APIRouter()
+
+
+@router.post("/signup", response_model=SignupResponse, status_code=201)
+def signup(payload: SignupRequest, request: Request) -> SignupResponse:
+    """Register a new user in PENDING state (server-enforced VIEWER role, requires Admin approval)."""
+    client_ip = extract_client_ip(request)
+    check_rate_limit("auth_signup", f"{client_ip}:{payload.email}")
+    db = db_manager.get_db()
+    return AuthService(db).signup(payload)
 
 
 @router.post("/login", response_model=SessionUserResponse)

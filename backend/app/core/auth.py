@@ -181,6 +181,23 @@ def verify_signed_token(
     )
 
 
+def _enforce_active_account(principal: AuthenticatedPrincipal) -> None:
+    """Reject active tokens if the persisted user account was disabled, rejected, or is pending."""
+    try:
+        from app.core.database import db_manager
+        from app.repositories.user_repository import UserRepository
+
+        db = db_manager.get_db()
+        user_doc = UserRepository(db).find_by_id(principal.actor_id)
+    except Exception:
+        return
+    if not user_doc:
+        return
+    raw_status = (user_doc.get("status") or "").strip().lower()
+    if not user_doc.get("is_active", True) or raw_status in {"pending", "rejected", "disabled"}:
+        raise AuthenticationError("User account is not active.")
+
+
 def get_current_principal(
     request: Request,
     authorization: Optional[str] = Header(default=None),
@@ -195,7 +212,9 @@ def get_current_principal(
 
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization.split(" ", 1)[1].strip()
-        return verify_signed_token(token, settings.auth_secret_key, authenticated_via="bearer")
+        principal = verify_signed_token(token, settings.auth_secret_key, authenticated_via="bearer")
+        _enforce_active_account(principal)
+        return principal
 
     cookie_token = request.cookies.get(settings.auth_cookie_name)
     if not cookie_token:
@@ -206,6 +225,7 @@ def get_current_principal(
         csrf_cookie = request.cookies.get(settings.auth_csrf_cookie_name) or ""
         if not csrf_cookie or not x_csrf_token or not hmac.compare_digest(csrf_cookie, x_csrf_token.strip()):
             raise AuthorizationError("Invalid or missing CSRF token.")
+    _enforce_active_account(principal)
     return principal
 
 

@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     redis_url: str = Field(default="")
     auth_login_rate_limit: int = Field(default=5, ge=1)
     auth_login_rate_window_seconds: int = Field(default=60, ge=1)
+    auth_signup_rate_limit: int = Field(default=5, ge=1)
+    auth_signup_rate_window_seconds: int = Field(default=60, ge=1)
     ai_rate_limit_requests: int = Field(default=20, ge=1)
     ai_rate_limit_window_seconds: int = Field(default=60, ge=1)
     procurement_plan_rate_limit: int = Field(default=10, ge=1)

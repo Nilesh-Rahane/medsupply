@@ -199,6 +199,10 @@ def get_policy_limits(policy: str) -> tuple[int, int]:
             int(getattr(settings, "auth_login_rate_limit", 5)),
             int(getattr(settings, "auth_login_rate_window_seconds", 60)),
         ),
+        "auth_signup": (
+            int(getattr(settings, "auth_signup_rate_limit", 5)),
+            int(getattr(settings, "auth_signup_rate_window_seconds", 60)),
+        ),
         "ai_assistant": (
             int(getattr(settings, "ai_rate_limit_requests", 20)),
             int(getattr(settings, "ai_rate_limit_window_seconds", 60)),
