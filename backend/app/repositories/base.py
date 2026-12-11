@@ -99,10 +99,12 @@ class BaseRepository:
         query: Optional[dict[str, Any]] = None,
         sort: Optional[list[tuple[str, int]]] = None,
         limit: int = 1000,
+        session: Optional[Any] = None,
     ) -> list[dict[str, Any]]:
         """Return all matching documents up to a safe cap."""
         filters = query or {}
-        cursor = self.collection.find(filters)
+        kwargs = {"session": session} if session is not None else {}
+        cursor = self.collection.find(filters, **kwargs)
         if sort:
             cursor = cursor.sort(sort)
         return [doc for doc in (serialize_doc(d) for d in cursor.limit(limit)) if doc is not None]

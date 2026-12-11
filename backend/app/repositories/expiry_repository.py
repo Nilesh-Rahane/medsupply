@@ -26,6 +26,7 @@ class ExpiryRepository(BaseRepository):
         medicine_id: Optional[str] = None,
         max_expiry_date: Optional[date] = None,
         min_expiry_date: Optional[date] = None,
+        session: Optional[Any] = None,
     ) -> list[dict[str, Any]]:
         """Retrieve batches sorted First-Expiry-First-Out (FEFO) in a single query."""
         query: dict[str, Any] = {}
@@ -40,7 +41,33 @@ class ExpiryRepository(BaseRepository):
             if max_expiry_date:
                 date_filter["$lte"] = max_expiry_date.isoformat()
             query["expiry_date"] = date_filter
-        return self.list_all(query=query, sort=[("expiry_date", ASCENDING), ("batch_number", ASCENDING)], limit=5000)
+        return self.list_all(
+            query=query,
+            sort=[("expiry_date", ASCENDING), ("batch_number", ASCENDING)],
+            limit=5000,
+            session=session,
+        )
+
+    def get_by_natural_key(
+        self,
+        facility_id: str,
+        medicine_id: str,
+        batch_number: str,
+        session: Optional[Any] = None,
+    ) -> Optional[dict[str, Any]]:
+        return self.find_one(
+            {
+                "facility_id": facility_id,
+                "medicine_id": medicine_id,
+                "batch_number": batch_number,
+            },
+            session=session,
+        )
+
+    def create_batch(self, payload: dict[str, Any], session: Optional[Any] = None) -> dict[str, Any]:
+        doc = prepare_document(payload)
+        doc.setdefault("version", 1)
+        return self.insert_one(doc, session=session)
 
     def upsert_batch(self, payload: dict[str, Any], session: Optional[Any] = None) -> dict[str, Any]:
         doc = prepare_document(payload)

@@ -135,6 +135,8 @@ class DatabaseManager:
             db.inventory_movements.create_index([("facility_id", ASCENDING), ("medicine_id", ASCENDING), ("created_at", DESCENDING)])
             db.inventory_movements.create_index([("entity_type", ASCENDING), ("entity_id", ASCENDING)])
             db.inventory_movements.create_index([("execution_reference", ASCENDING)])
+            db.inventory_movements.create_index([("movement_type", ASCENDING), ("created_at", DESCENDING)])
+            db.inventory_movements.create_index([("batch_id", ASCENDING)])
 
             db.idempotency_records.create_index([("operation", ASCENDING), ("idempotency_key", ASCENDING)], unique=True)
             db.idempotency_records.create_index([("created_at", DESCENDING)])

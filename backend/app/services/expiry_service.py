@@ -161,6 +161,11 @@ class ExpiryIntelligenceService:
                     recommended_action=self.recommend_batch_action(
                         exp_status, available_qty, is_quarantined
                     ),
+                    is_simulated=bool(batch.get("is_simulated", True)),
+                    data_label=str(
+                        batch.get("data_label")
+                        or ("SIMULATED" if batch.get("is_simulated", True) else "OPERATIONAL")
+                    ),
                 )
             )
 

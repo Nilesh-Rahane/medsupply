@@ -10,8 +10,13 @@ from app.repositories.base import BaseRepository, normalize_id_filter, prepare_d
 class InventoryRepository(BaseRepository):
     collection_name = "inventory"
 
-    def get_by_facility_and_medicine(self, facility_id: str, medicine_id: str) -> Optional[dict[str, Any]]:
-        return self.find_one({"facility_id": facility_id, "medicine_id": medicine_id})
+    def get_by_facility_and_medicine(
+        self,
+        facility_id: str,
+        medicine_id: str,
+        session: Optional[Any] = None,
+    ) -> Optional[dict[str, Any]]:
+        return self.find_one({"facility_id": facility_id, "medicine_id": medicine_id}, session=session)
 
     def list_inventory(
         self,

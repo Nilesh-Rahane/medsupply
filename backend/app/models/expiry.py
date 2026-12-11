@@ -72,6 +72,7 @@ class ExpiryBatchAnalysisItem(BaseModel):
     at_risk_value: float = Field(..., ge=0.0)
     is_transferable: bool
     recommended_action: str
+    is_simulated: bool = True
     data_label: str = "SIMULATED"
 
 

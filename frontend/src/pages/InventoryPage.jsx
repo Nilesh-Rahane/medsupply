@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, Boxes, Clock, Eye, Layers, RefreshCw, X } from 'lucide-react'
+import { AlertTriangle, Boxes, Clock, Eye, History, Layers, PackagePlus, RefreshCw, SlidersHorizontal, Truck, X } from 'lucide-react'
 import { expiryApi } from '../api/expiryApi'
 import { facilitiesApi } from '../api/facilitiesApi'
 import { inventoryApi } from '../api/inventoryApi'
 import MetricCard from '../components/common/MetricCard'
 import PageHeader from '../components/common/PageHeader'
 import RiskBadge from '../components/common/RiskBadge'
+import {
+  MedicineMasterSection,
+  MovementHistorySection,
+  ReceiveStockSection,
+  StockAdjustmentSection,
+  StockOutwardSection,
+} from '../components/inventory/InventoryOperationsPanel'
+import { useOptionalAuth } from '../context/AuthContext'
 
 const PAGE_SIZE = 15
 
@@ -29,10 +37,33 @@ function ExpiryBadge({ status = 'healthy' }) {
   )
 }
 
+function DataSourceBadge({ label = 'SIMULATED' }) {
+  const normalized = String(label || 'SIMULATED').toUpperCase()
+  const isOperational = normalized === 'OPERATIONAL'
+  return (
+    <span
+      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-medium ${
+        isOperational
+          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+          : 'border-slate-700 bg-navy-900 text-slate-300'
+      }`}
+    >
+      {normalized}
+    </span>
+  )
+}
+
 export default function InventoryPage() {
+  const auth = useOptionalAuth()
+  const role = auth?.user?.role || null
+  const canManageMedicines = role === 'admin'
+  const canReceiveOrIssue = role === 'admin' || role === 'inventory_operator'
+  const canAdjust = role === 'admin' || role === 'facility_manager'
+
   const requestSeqRef = useRef(0)
 
   const [activeTab, setActiveTab] = useState('matrix')
+  const [openAddMedTrigger, setOpenAddMedTrigger] = useState(false)
   const [inventoryItems, setInventoryItems] = useState([])
   const [batches, setBatches] = useState([])
   const [facilities, setFacilities] = useState([])
@@ -134,6 +165,25 @@ export default function InventoryPage() {
     [inventoryItems]
   )
 
+  const { hasSimulated, hasOperational, datasetBadge } = useMemo(() => {
+    const allRecords = [...inventoryItems, ...batches]
+    if (allRecords.length === 0) {
+      return { hasSimulated: true, hasOperational: false, datasetBadge: 'SIMULATED' }
+    }
+    let sim = false
+    let op = false
+    for (const rec of allRecords) {
+      const lbl = String(rec?.data_label || 'SIMULATED').toUpperCase()
+      if (lbl === 'OPERATIONAL' || rec?.is_simulated === false) {
+        op = true
+      } else {
+        sim = true
+      }
+    }
+    const badge = sim && op ? 'MIXED' : op ? 'OPERATIONAL' : 'SIMULATED'
+    return { hasSimulated: sim, hasOperational: op, datasetBadge: badge }
+  }, [inventoryItems, batches])
+
   const hasFilters = Boolean(search || facilityFilter || medicineFilter || riskFilter !== 'all')
 
   const resetFilters = () => {
@@ -159,20 +209,72 @@ export default function InventoryPage() {
   }, [selectedDetail, batches])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 max-w-full">
       <PageHeader
         title="Medicine Inventory Management"
-        subtitle="Read-only facility stock matrix, safety thresholds, daily consumption, and FEFO batch tracking."
+        subtitle="Hospital medicine master, transactional inward/outward/adjustments, FEFO batches, and audit history."
         actions={
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canManageMedicines && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleTabSwitch('medicines')
+                  setOpenAddMedTrigger(true)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-electric-500 px-3 py-2 text-xs font-semibold text-white hover:bg-electric-400"
+              >
+                <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add Medicine
+              </button>
+            )}
+            {canReceiveOrIssue && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleTabSwitch('receive')}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Receive Stock
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleTabSwitch('outward')}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20"
+                >
+                  Issue Stock
+                </button>
+              </>
+            )}
+            {canAdjust && (
+              <button
+                type="button"
+                onClick={() => handleTabSwitch('adjust')}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                Adjust Stock
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleTabSwitch('history')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50"
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              View History
+            </button>
+            <button
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-navy-800 px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
         }
       />
 
@@ -181,10 +283,16 @@ export default function InventoryPage() {
         className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200"
       >
         <span className="font-semibold">
-          SIMULATED DEMO DATA — Read-only inventory matrix &amp; FEFO batch viewer.
+          {hasOperational && hasSimulated
+            ? 'SIMULATED DEMO DATA & OPERATIONAL RECORDS — Mixed simulated baseline and operational hospital stock.'
+            : hasOperational
+              ? 'OPERATIONAL HOSPITAL INVENTORY — Live operational stock and FEFO batch records.'
+              : 'SIMULATED DEMO DATA — Simulated baseline inventory with role-gated operational workflows.'}
         </span>
         <span className="text-slate-300">
-          No stock or batch quantities can be modified from this view.
+          {canReceiveOrIssue || canAdjust || canManageMedicines
+            ? 'Operational transactions are role-gated, idempotent, and audit-logged.'
+            : 'Read-only access for your assigned role and facility scope.'}
         </span>
       </div>
 
@@ -213,7 +321,7 @@ export default function InventoryPage() {
           icon={Layers}
           loading={loading}
           error={Boolean(error)}
-          badge="SIMULATED"
+          badge={datasetBadge}
         />
         <MetricCard
           title="Total Available Units"
@@ -223,7 +331,7 @@ export default function InventoryPage() {
           icon={Boxes}
           loading={loading}
           error={Boolean(error)}
-          badge="SIMULATED"
+          badge={datasetBadge}
         />
         <MetricCard
           title="Critical / High Risk"
@@ -233,7 +341,7 @@ export default function InventoryPage() {
           icon={AlertTriangle}
           loading={loading}
           error={Boolean(error)}
-          badge="SIMULATED"
+          badge={datasetBadge}
         />
         <MetricCard
           title="FEFO Batches Tracked"
@@ -243,41 +351,41 @@ export default function InventoryPage() {
           icon={Clock}
           loading={loading}
           error={Boolean(error)}
-          badge="SIMULATED"
+          badge={datasetBadge}
         />
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-800 bg-navy-800/80 p-1" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'matrix'}
-            onClick={() => handleTabSwitch('matrix')}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-              activeTab === 'matrix'
-                ? 'bg-electric-500/20 text-cyan-300 border border-electric-500/40'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Inventory Matrix ({filteredMatrix.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'batches'}
-            onClick={() => handleTabSwitch('batches')}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-              activeTab === 'batches'
-                ? 'bg-electric-500/20 text-cyan-300 border border-electric-500/40'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Batches / FEFO ({filteredBatches.length})
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 min-w-0 max-w-full">
+        <div className="flex w-full max-w-full flex-wrap rounded-xl border border-slate-800 bg-navy-800/80 p-1 gap-1" role="tablist" aria-label="Inventory management sections">
+          {[
+            { id: 'matrix', label: `Inventory Matrix (${filteredMatrix.length})` },
+            { id: 'batches', label: `Batches / FEFO (${filteredBatches.length})` },
+            { id: 'medicines', label: `Medicine Master (${medicines.length})` },
+            { id: 'receive', label: 'Receive Stock' },
+            { id: 'outward', label: 'Stock Outward' },
+            { id: 'adjust', label: 'Stock Adjustment' },
+            { id: 'history', label: 'Movement History' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              onClick={() => handleTabSwitch(t.id)}
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+                activeTab === t.id
+                  ? 'bg-electric-500/20 text-cyan-300 border border-electric-500/40'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
+      {(activeTab === 'matrix' || activeTab === 'batches') && (
+      <>
       <section
         aria-label="Inventory Filters"
         className="grid gap-3 rounded-xl border border-slate-800 bg-navy-800/80 p-4 sm:grid-cols-2 lg:grid-cols-5"
@@ -376,16 +484,14 @@ export default function InventoryPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-navy-800/80 p-5">
+      <section className="min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-800 bg-navy-800/80 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-white">
             {activeTab === 'matrix'
               ? `Inventory Matrix (${filteredMatrix.length})`
               : `FEFO Batch Schedule (${filteredBatches.length})`}
           </h3>
-          <span className="rounded border border-slate-700 bg-navy-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-            SIMULATED
-          </span>
+          <DataSourceBadge label={datasetBadge} />
         </div>
 
         {loading ? (
@@ -423,6 +529,7 @@ export default function InventoryPage() {
                   <th scope="col" className="py-2.5 pr-4">Daily Burn</th>
                   <th scope="col" className="py-2.5 pr-4">Days Left</th>
                   <th scope="col" className="py-2.5 pr-4">Status</th>
+                  <th scope="col" className="py-2.5 pr-4">Source</th>
                   <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
@@ -450,6 +557,9 @@ export default function InventoryPage() {
                     </td>
                     <td className="py-3 pr-4">
                       <RiskBadge level={item.stock_status} />
+                    </td>
+                    <td className="py-3 pr-4">
+                      <DataSourceBadge label={item.data_label || 'SIMULATED'} />
                     </td>
                     <td className="py-3 text-right">
                       <button
@@ -479,6 +589,7 @@ export default function InventoryPage() {
                   <th scope="col" className="py-2.5 pr-4">Expiry Date</th>
                   <th scope="col" className="py-2.5 pr-4">Days to Expiry</th>
                   <th scope="col" className="py-2.5 pr-4">Expiry Risk</th>
+                  <th scope="col" className="py-2.5 pr-4">Source</th>
                   <th scope="col" className="py-2.5 text-right">Details</th>
                 </tr>
               </thead>
@@ -498,6 +609,9 @@ export default function InventoryPage() {
                     <td className="py-3 pr-4 font-mono text-slate-200">{batch.days_until_expiry}d</td>
                     <td className="py-3 pr-4">
                       <ExpiryBadge status={batch.expiry_status} />
+                    </td>
+                    <td className="py-3 pr-4">
+                      <DataSourceBadge label={batch.data_label || 'SIMULATED'} />
                     </td>
                     <td className="py-3 text-right">
                       <button
@@ -543,6 +657,51 @@ export default function InventoryPage() {
           </div>
         )}
       </section>
+      </>
+      )}
+
+      {activeTab === 'medicines' && (
+        <MedicineMasterSection
+          medicines={medicines}
+          canManageMedicines={canManageMedicines}
+          openAddTrigger={openAddMedTrigger}
+          onClearAddTrigger={() => setOpenAddMedTrigger(false)}
+          onSaved={loadData}
+        />
+      )}
+
+      {activeTab === 'receive' && (
+        <ReceiveStockSection
+          facilities={facilities}
+          medicines={medicines}
+          canReceive={canReceiveOrIssue}
+          onCompleted={loadData}
+        />
+      )}
+
+      {activeTab === 'outward' && (
+        <StockOutwardSection
+          facilities={facilities}
+          medicines={medicines}
+          batches={batches}
+          canIssue={canReceiveOrIssue}
+          onCompleted={loadData}
+        />
+      )}
+
+      {activeTab === 'adjust' && (
+        <StockAdjustmentSection
+          facilities={facilities}
+          medicines={medicines}
+          batches={batches}
+          canAdjust={canAdjust}
+          onCompleted={loadData}
+        />
+      )}
+
+      {activeTab === 'history' && (
+        <MovementHistorySection facilities={facilities} medicines={medicines} />
+      )}
 
       {selectedDetail && (
         <div
@@ -554,9 +713,7 @@ export default function InventoryPage() {
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-navy-900 p-6 shadow-2xl">
             <div className="flex items-start justify-between border-b border-slate-800 pb-4">
               <div>
-                <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                  SIMULATED • READ-ONLY
-                </span>
+                <DataSourceBadge label={selectedDetail.record.data_label || 'SIMULATED'} />
                 <h3 className="mt-1 text-base font-semibold text-white">
                   {selectedDetail.kind === 'inventory'
                     ? `${selectedDetail.record.medicine_name} — ${selectedDetail.record.facility_name}`

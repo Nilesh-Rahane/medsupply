@@ -1,10 +1,24 @@
-"""Inventory and facility-level stock summary Pydantic v2 schemas."""
+"""Inventory, stock transactions, and movement history Pydantic v2 schemas."""
 
-from datetime import datetime, timezone
-from typing import Optional
-from pydantic import BaseModel, Field, model_validator
+from datetime import date, datetime, timezone
+from enum import Enum
+from typing import Any, Optional
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.common import RiskLevel, SimulatedBaseModel
+
+
+class MovementType(str, Enum):
+    INWARD = "INWARD"
+    OUTWARD = "OUTWARD"
+    ADJUSTMENT = "ADJUSTMENT"
+
+
+class IssueType(str, Enum):
+    AUTHORIZED_USAGE = "AUTHORIZED_USAGE"
+    DEPARTMENT_ISSUE = "DEPARTMENT_ISSUE"
+    APPROVED_TRANSFER = "APPROVED_TRANSFER"
+    OTHER = "OTHER"
 
 
 class InventoryBase(SimulatedBaseModel):
@@ -78,3 +92,91 @@ class FacilityInventoryResponse(BaseModel):
     critical_items_count: int = Field(..., ge=0)
     items: list[InventoryEnrichedItem]
     data_label: str = "SIMULATED"
+
+
+class ReceiveStockRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    facility_id: str = Field(..., min_length=1)
+    medicine_id: str = Field(..., min_length=1)
+    batch_number: str = Field(..., min_length=2, max_length=48)
+    quantity_received: int = Field(..., gt=0, le=1_000_000)
+    unit: Optional[str] = Field(default=None, max_length=32)
+    manufacture_date: date
+    expiry_date: date
+    supplier: str = Field(..., min_length=2, max_length=120)
+    purchase_order_reference: Optional[str] = Field(default=None, max_length=64)
+    invoice_number: Optional[str] = Field(default=None, max_length=64)
+    unit_purchase_price: float = Field(..., gt=0.0)
+    received_date: date
+    remarks: Optional[str] = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_dates(self) -> "ReceiveStockRequest":
+        if self.expiry_date <= self.manufacture_date:
+            raise ValueError("expiry_date must be strictly after manufacture_date")
+        if self.expiry_date <= datetime.now(timezone.utc).date():
+            raise ValueError("expiry_date must be in the future for newly received stock")
+        return self
+
+
+class StockOutwardRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    facility_id: str = Field(..., min_length=1)
+    medicine_id: str = Field(..., min_length=1)
+    batch_id: Optional[str] = Field(default=None)
+    use_fefo: bool = True
+    quantity_issued: int = Field(..., gt=0, le=1_000_000)
+    issue_date: date
+    issue_type: IssueType
+    reference_number: str = Field(..., min_length=2, max_length=64)
+    authorized_by: Optional[str] = Field(default=None, max_length=120)
+    remarks: Optional[str] = Field(default=None, max_length=500)
+
+
+class StockAdjustmentRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    facility_id: str = Field(..., min_length=1)
+    medicine_id: str = Field(..., min_length=1)
+    batch_id: str = Field(..., min_length=1)
+    counted_quantity: int = Field(..., ge=0, le=1_000_000)
+    reason: str = Field(..., min_length=5, max_length=500)
+    supporting_reference: str = Field(..., min_length=2, max_length=64)
+    authorized_by: Optional[str] = Field(default=None, max_length=120)
+    remarks: Optional[str] = Field(default=None, max_length=500)
+
+
+class InventoryMovementResponse(BaseModel):
+    id: str
+    facility_id: str
+    facility_name: str = ""
+    medicine_id: str
+    medicine_name: str = ""
+    medicine_sku: str = ""
+    batch_id: Optional[str] = None
+    batch_number: Optional[str] = None
+    movement_type: str
+    previous_quantity: int = Field(..., ge=0)
+    quantity_changed: int
+    new_quantity: int = Field(..., ge=0)
+    actor_id: str
+    actor_role: Optional[str] = None
+    timestamp: datetime
+    reason: Optional[str] = None
+    reference_number: Optional[str] = None
+    idempotency_key: Optional[str] = None
+    data_label: str = "OPERATIONAL"
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class StockTransactionResponse(BaseModel):
+    movement_type: MovementType
+    facility_id: str
+    medicine_id: str
+    inventory_on_hand: int = Field(..., ge=0)
+    inventory_available: int = Field(..., ge=0)
+    movements: list[InventoryMovementResponse]
+    idempotency_key: str
+    message: str
